@@ -30,7 +30,7 @@ button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #cfd5dd;
 </div>
 </main>
 <script>
-const AYAR = {"gas":"https://script.google.com/macros/s/AKfycbxedwoAFjg-xoftSUu7UMpjIJrr7d7sC50KJId37dIFzIDfteYbXgYekbmA_tzRnYe7cA/exec","istemci":"103414878847-7g1fbgortpnutu5u043i1nf0cb8nju3j.apps.googleusercontent.com","kurum":""}, TUR = {"anahtar":"Cevap anahtarı yanlış","kesim":"Soru eksik / yanlış kesilmiş","dizgi":"Yazım / dizgi hatası","sekil":"Şekil / görsel bozuk","cozum":"Çözüm hatalı","diger":"Diğer"}, DURUM = {"yeni":"Yeni","inceleniyor":"İnceleniyor","duzeltildi":"Düzeltildi","gecersiz":"Geçersiz"};
+const AYAR = {"gas":"https://script.google.com/macros/s/AKfycbw21At6k3Q-LPcaa9nBnKNddnkWhc0m-DyhIlMhzeWGZA0m5hRvZHi-SqYQ8GVNgCk8hg/exec","istemci":"103414878847-7g1fbgortpnutu5u043i1nf0cb8nju3j.apps.googleusercontent.com","kurum":""}, TUR = {"anahtar":"Cevap anahtarı yanlış","kesim":"Soru eksik / yanlış kesilmiş","dizgi":"Yazım / dizgi hatası","sekil":"Şekil / görsel bozuk","cozum":"Çözüm hatalı","diger":"Diğer"}, DURUM = {"yeni":"Yeni","inceleniyor":"İnceleniyor","duzeltildi":"Düzeltildi","gecersiz":"Geçersiz"};
 const el = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = sessionStorage.getItem('kgnIdt') || null;
 const SORU = (location.hash.match(/[#&]s=([\w-]+)/) || [])[1] || null;
