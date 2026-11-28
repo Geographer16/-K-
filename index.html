@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soru bildirimi</title>
+<!-- Kağaner Sınav Merkezi · soru bildirimi sayfası (programın ürettiği dosya; elle değiştirmeyin, yenisini programdan indirin). Gizli bilgi içermez. -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5f8;color:#111}
+header{background:#082e52;color:#fff;padding:14px 16px;font-weight:600}header small{display:block;font-weight:400;opacity:.8}
+main{max-width:640px;margin:0 auto;padding:14px}section.k{background:#fff;border:1px solid #dde2e8;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}.d{color:#6b7280;font-size:13px}.hata{color:#b91c1c}.ok{color:#047857}
+label.r{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid #dde2e8;border-radius:8px;margin:5px 0;cursor:pointer}label.r:has(input:checked){border-color:#0e7490;background:#ecfeff}
+textarea{width:100%;min-height:80px;font:inherit;padding:8px;border:1px solid #cfd5dd;border-radius:8px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #cfd5dd;background:#fff;cursor:pointer}button.go{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:600;width:100%}button:disabled{opacity:.6}
+.soru{font-weight:600;font-size:15px}.b{border-top:1px solid #eef0f3;padding:8px 0}.b:first-child{border-top:0}.dr{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid #dde2e8;margin-left:6px}
+.dr.yeni{color:#b45309}.dr.inceleniyor{color:#1d4ed8}.dr.duzeltildi{color:#047857}.dr.gecersiz{color:#6b7280}.yanit{background:#f0fdf4;border-radius:6px;padding:4px 8px;margin-top:4px;font-size:13px}
+.kim{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+</style></head><body>
+<header id="bas">Soru bildirimi<small id="kurum"></small></header>
+<main>
+<section class="k" id="giris"><h2>Giriş</h2><p class="d">Programa kayıtlı Google hesabınızla girin.</p><div id="gBtn"></div><p id="girisHata" class="hata"></p></section>
+<div id="ana" hidden>
+  <section class="k kim"><span id="hesap"></span><button id="cikis" type="button">Çıkış</button></section>
+  <section class="k" id="soruKutu" hidden><h2>Bildirilecek soru</h2><div class="soru" id="soruAd"></div>
+    <form id="form"><p class="d" style="margin:10px 0 4px">Sorun nedir?</p><div id="turler"></div>
+      <p class="d" style="margin:10px 0 4px">Açıklama <span>(isteğe bağlı: doğru cevap, nerede hata var…)</span></p><textarea id="not" maxlength="2000"></textarea>
+      <p class="d" style="margin:10px 0 4px">Fotoğraf <span>(isteğe bağlı)</span></p><input type="file" id="foto" accept="image/*" capture="environment">
+      <p style="margin-top:12px"><button class="go" id="gonder" type="submit">Gönder</button></p><p id="sonuc"></p></form></section>
+  <section class="k" id="soruYok" hidden><p class="d">Bir soruyu bildirmek için öğretmen nüshasındaki QR kodu telefonunuzun kamerasıyla okutun.</p></section>
+  <section class="k"><h2>Bildirimlerim</h2><div id="liste" class="d">yükleniyor…</div></section>
+</div>
+</main>
+<script>
+const AYAR = {"gas":"https://script.google.com/macros/s/AKfycbxedwoAFjg-xoftSUu7UMpjIJrr7d7sC50KJId37dIFzIDfteYbXgYekbmA_tzRnYe7cA/exec","istemci":"103414878847-7g1fbgortpnutu5u043i1nf0cb8nju3j.apps.googleusercontent.com","kurum":""}, TUR = {"anahtar":"Cevap anahtarı yanlış","kesim":"Soru eksik / yanlış kesilmiş","dizgi":"Yazım / dizgi hatası","sekil":"Şekil / görsel bozuk","cozum":"Çözüm hatalı","diger":"Diğer"}, DURUM = {"yeni":"Yeni","inceleniyor":"İnceleniyor","duzeltildi":"Düzeltildi","gecersiz":"Geçersiz"};
+const el = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let TOKEN = sessionStorage.getItem('kgnIdt') || null;
+const SORU = (location.hash.match(/[#&]s=([\w-]+)/) || [])[1] || null;
+function coz(s) { try { const o = JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
+const soruAdi = o => o ? ((o.T ? o.T + ' · ' : '') + (o.e ? o.e + ' · ' : '') + String(o.t || '').replace(/^(TYT|AYT|LGS|YDT)\s+/i, '') + ' ' + o.n + '. soru' + (o.u ? ' (üretilmiş benzer soru)' : '')) : 'soru';
+async function cagir(islem, ek) {
+  const r = await fetch(AYAR.gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ islem, kimlik: TOKEN, kaynak: 'sayfa' }, ek || {})) });
+  const j = await r.json(); if (j && j.kimlik) { TOKEN = null; sessionStorage.removeItem('kgnIdt'); girisGoster('Oturumun süresi doldu; yeniden giriş yapın.'); throw new Error('giriş'); }
+  return j;
+}
+function girisGoster(h) { el('ana').hidden = true; el('giris').hidden = false; el('girisHata').textContent = h || ''; }
+function girisKur() {
+  if (!window.google || !google.accounts || !google.accounts.id) return setTimeout(girisKur, 200);
+  google.accounts.id.initialize({ client_id: AYAR.istemci, callback: r => { TOKEN = r.credential; sessionStorage.setItem('kgnIdt', TOKEN); basla(); }, auto_select: true });
+  google.accounts.id.renderButton(el('gBtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'tr' });
+  if (!TOKEN) google.accounts.id.prompt();
+}
+async function basla() {
+  if (!TOKEN) return girisGoster('');
+  let u; try { u = await cagir('uye'); } catch (e) { if (e.message !== 'giriş') girisGoster('Sunucuya ulaşılamadı: ' + e.message); return; }
+  if (!u.ok) return girisGoster(u.hata || 'Giriş reddedildi');
+  el('giris').hidden = true; el('ana').hidden = false;
+  el('hesap').innerHTML = '<b>' + esc(u.eposta) + '</b> · ' + esc(u.rol === 'brans' ? 'branş öğretmeni' + (u.dersler && u.dersler.length ? ' (' + u.dersler.join(', ') + ')' : '') : u.rol === 'yonetici' ? 'yönetici' : 'kullanıcı');
+  const o = SORU && coz(SORU);
+  el('soruKutu').hidden = !o; el('soruYok').hidden = !!o;
+  if (o) { el('soruAd').textContent = soruAdi(o); el('turler').innerHTML = Object.entries(TUR).map(([k, v], i) => '<label class="r"><input type="radio" name="tur" value="' + k + '"' + (i ? '' : ' checked') + '> ' + esc(v) + '</label>').join(''); }
+  liste();
+}
+async function liste() {
+  try { const r = await cagir('bildirimlerim'); if (!r.ok) { el('liste').textContent = r.hata || 'okunamadı'; return; }
+    el('liste').innerHTML = r.liste.length ? r.liste.map(b => { const o = coz(b.soru); return '<div class="b"><div><b>' + esc(soruAdi(o)) + '</b><span class="dr ' + esc(b.durum) + '">' + esc(DURUM[b.durum] || b.durum) + '</span></div><div class="d">' + esc(TUR[b.tur] || b.tur) + ' · ' + new Date(b.zaman).toLocaleString('tr-TR') + '</div>' + (b.not ? '<div>' + esc(b.not) + '</div>' : '') + (b.yanit ? '<div class="yanit">Yönetici: ' + esc(b.yanit) + '</div>' : '') + '</div>'; }).join('') : 'Henüz bildiriminiz yok.';
+  } catch (e) { if (e.message !== 'giriş') el('liste').textContent = 'Okunamadı: ' + e.message; }
+}
+async function kucult(f) {
+  const bm = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+  c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+}
+el('form').onsubmit = async ev => {
+  ev.preventDefault(); const b = el('gonder'); b.disabled = true; el('sonuc').textContent = 'Gönderiliyor…'; el('sonuc').className = 'd';
+  try {
+    const f = el('foto').files[0], foto = f ? await kucult(f) : null;
+    const r = await cagir('bildir', { soru: SORU, tur: (document.querySelector('input[name=tur]:checked') || {}).value || 'diger', not: el('not').value.trim(), foto });
+    if (!r.ok) throw new Error(r.hata || 'gönderilemedi');
+    el('sonuc').textContent = '✓ Bildiriminiz yöneticiye iletildi. Teşekkürler.'; el('sonuc').className = 'ok'; el('form').reset(); el('form').querySelectorAll('input,textarea,button').forEach(x => x.disabled = true); liste();
+  } catch (e) { if (e.message !== 'giriş') { el('sonuc').textContent = 'Gönderilemedi: ' + e.message; el('sonuc').className = 'hata'; b.disabled = false; } }
+};
+el('cikis').onclick = () => { TOKEN = null; sessionStorage.removeItem('kgnIdt'); try { google.accounts.id.disableAutoSelect(); } catch (e) {} girisGoster(''); };
+el('kurum').textContent = AYAR.kurum || '';
+if (TOKEN) basla(); girisKur();
+</script></body></html>
