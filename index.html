@@ -31,13 +31,16 @@ button{font:inherit;padding:10px 15px;border-radius:10px;border:1px solid #cfd8e
 #tarayici .ust{position:absolute;top:0;left:0;right:0;padding:16px;color:#fff;text-align:center;background:linear-gradient(#000a,#0000)}#tarayici .cer{position:absolute;left:50%;top:50%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border:3px solid var(--tur);border-radius:18px;box-shadow:0 0 0 9999px #0007}
 #tarayici .alt{position:absolute;bottom:0;left:0;right:0;padding:18px;display:flex;justify-content:center}#tarayici .alt button{background:#fff;font-weight:600;min-width:160px}
 .onz{max-width:100%;max-height:300px;display:block;margin:10px auto;border-radius:10px;border:1px solid var(--cizgi)}
+section.yenile{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#fffbeb;border-color:#fcd34d}section.yenile>div:first-child{flex:1;min-width:180px}
 section.yukle{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(90deg,#ecfeff,#fff)}section.yukle>span{font-size:26px}section.yukle>div{flex:1}section.yukle button{background:var(--tur2);border-color:var(--tur2);color:#fff;font-weight:600}
 footer{text-align:center;color:var(--soluk);font-size:12px;padding:0 0 22px}
 </style></head><body>
 <header id="bas"><svg class="logo" viewBox="0 0 170 170" aria-hidden="true"><rect width="170" height="170" rx="34" fill="#082e52"/><g fill="#00abbf"><circle cx="40" cy="25" r="14"/><circle cx="40" cy="55" r="14"/><circle cx="40" cy="85" r="14"/><circle cx="40" cy="115" r="14"/><circle cx="40" cy="145" r="14"/><circle cx="130" cy="25" r="14"/><circle cx="100" cy="55" r="14"/><circle cx="70" cy="85" r="14"/><circle cx="100" cy="115" r="14"/><circle cx="130" cy="145" r="14"/></g></svg><div><b>Kağaner Sınav Merkezi</b><small id="kurum">Soru bildirimi · Optik form</small></div></header>
 <main>
-<section class="k" id="giris"><svg class="logo" viewBox="0 0 170 170" aria-hidden="true"><rect width="170" height="170" rx="34" fill="#082e52"/><g fill="#00abbf"><circle cx="40" cy="25" r="14"/><circle cx="40" cy="55" r="14"/><circle cx="40" cy="85" r="14"/><circle cx="40" cy="115" r="14"/><circle cx="40" cy="145" r="14"/><circle cx="130" cy="25" r="14"/><circle cx="100" cy="55" r="14"/><circle cx="70" cy="85" r="14"/><circle cx="100" cy="115" r="14"/><circle cx="130" cy="145" r="14"/></g></svg><h2>Hoş geldiniz</h2><p class="d">Öğretmen nüshasındaki soruları bildirmek ve optik formları göndermek için programa kayıtlı Google hesabınızla <b>bir kez</b> girin; bu cihazda oturumunuz açık kalır.</p><div id="gBtn"></div><p id="girisHata" class="hata"></p></section>
+<section class="k" id="bag" hidden><p class="d" style="text-align:center;margin:6px 0">Bağlanıyor…</p></section>
+<section class="k" id="giris" hidden><svg class="logo" viewBox="0 0 170 170" aria-hidden="true"><rect width="170" height="170" rx="34" fill="#082e52"/><g fill="#00abbf"><circle cx="40" cy="25" r="14"/><circle cx="40" cy="55" r="14"/><circle cx="40" cy="85" r="14"/><circle cx="40" cy="115" r="14"/><circle cx="40" cy="145" r="14"/><circle cx="130" cy="25" r="14"/><circle cx="100" cy="55" r="14"/><circle cx="70" cy="85" r="14"/><circle cx="100" cy="115" r="14"/><circle cx="130" cy="145" r="14"/></g></svg><h2>Hoş geldiniz</h2><p class="d">Öğretmen nüshasındaki soruları bildirmek ve optik formları göndermek için programa kayıtlı Google hesabınızla <b>bir kez</b> girin; bu cihazda oturumunuz açık kalır.</p><div id="gBtn"></div><p id="girisHata" class="hata"></p></section>
 <div id="ana" hidden>
+  <section class="k yenile" id="yenile" hidden><div><b>Oturumu yenileyin</b><div class="d">Google güvenlik gereği oturumu ara ara yeniler; bir dokunuş yeter.</div></div><div id="gBtn2"></div></section>
   <section class="k kim"><span id="hesap"></span><button id="cikis" type="button">Çıkış</button></section>
   <section class="k yukle" id="yukle" hidden><span>📲</span><div><b>Telefona uygulama olarak ekleyin</b><div class="d" id="yukleNe">Ana ekrandan tek dokunuşla açılır.</div></div><button id="yukleBtn" type="button">Ekle</button></section>
   <section class="k" id="ev"><div class="buyuk"><button id="qrAc" type="button"><span>📷</span>Soru bildir<br><small class="d">QR kodu okut</small></button><button id="optikAc" type="button"><span>📝</span>Optik form<br><small class="d">fotoğrafını gönder</small></button></div><p id="kamHata" class="hata"></p></section>
@@ -10164,30 +10167,59 @@ const AYAR = {"gas":"https://script.google.com/macros/s/AKfycbw21At6k3Q-LPcaa9nB
 const el = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // oturum: Google kimlik belirteci bu cihazda saklanır (süresi dolana kadar; sonra Google sessizce yeniler ya da bir dokunuşla yeniden girilir)
 const jwtSon = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; } catch (e) { return 0; } };
-let TOKEN = (() => { try { const t = localStorage.getItem('kgnIdt'); return t && (jwtSon(t) > Date.now() + 60000 || !/^ey/.test(t)) ? t : null; } catch (e) { return null; } })();
+// oturum: Google kimlik belirteci yaklaşık 1 saat geçerlidir. Hesap bilgisi (UYE) bu cihazda Çıkış'a kadar saklanır: sayfa açılınca
+// giriş ekranı gösterilmeden doğrudan ana ekran gelir; belirtecin süresi dolmuşsa Google'dan sessizce yenilenir, olmazsa üstte küçük "Oturumu yenileyin" çıkar.
+let TOKEN = (() => { try { return localStorage.getItem('kgnIdt') || null; } catch (e) { return null; } })();
 const tokenYaz = t => { TOKEN = t; try { t ? localStorage.setItem('kgnIdt', t) : localStorage.removeItem('kgnIdt'); } catch (e) {} };
+let UYE = (() => { try { return JSON.parse(localStorage.getItem('kgnUye') || 'null'); } catch (e) { return null; } })();
+const uyeYaz = u => { UYE = u; try { u ? localStorage.setItem('kgnUye', JSON.stringify(u)) : localStorage.removeItem('kgnUye'); } catch (e) {} };
+const tokenGecerli = () => !!TOKEN && (!/^ey/.test(TOKEN) || jwtSon(TOKEN) > Date.now() + 60000);
+let BEKLEYEN = [], YENILENIYOR = false, GHAZIR = false, YSURE = 0;
+function tokenAl() { if (tokenGecerli()) return Promise.resolve(TOKEN); return new Promise((res, rej) => { BEKLEYEN.push({ res, rej }); sessizYenile(); }); }
+function sessizYenile() {
+  if (YENILENIYOR) return; YENILENIYOR = true;
+  clearTimeout(YSURE); YSURE = setTimeout(() => { if (!tokenGecerli()) yenileIste(); }, 6000);   // sessiz yenileme olmadıysa düğme
+  const dene = () => { if (!GHAZIR) return setTimeout(dene, 200); try { google.accounts.id.prompt(n => { try { if ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment())) yenileIste(); } catch (e) {} }); } catch (e) { yenileIste(); } };
+  dene();
+}
+function tokenGeldi(t) { tokenYaz(t); YENILENIYOR = false; clearTimeout(YSURE); el('yenile').hidden = true; const L = BEKLEYEN; BEKLEYEN = []; L.forEach(x => x.res(t)); }
+function yenileIste() {
+  YENILENIYOR = false; if (tokenGecerli()) return;
+  if (!UYE) return girisGoster('');
+  el('yenile').hidden = false;
+  const ciz = () => { if (!GHAZIR) return setTimeout(ciz, 200); if (!el('gBtn2').firstChild) google.accounts.id.renderButton(el('gBtn2'), { theme: 'filled_blue', size: 'medium', text: 'continue_with', locale: 'tr' }); };
+  ciz();
+}
 let SORU = (location.hash.match(/[#&]s=([\w-]+)/) || [])[1] || null;
 function coz(s) { try { const o = JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
 const soruAdi = o => o ? ((o.T ? o.T + ' · ' : '') + (o.e ? o.e + ' · ' : '') + String(o.t || '').replace(/^(TYT|AYT|LGS|YDT)\s+/i, '') + ' ' + o.n + '. soru' + (o.u ? ' (üretilmiş benzer soru)' : '')) : 'soru';
-async function cagir(islem, ek) {
-  const r = await fetch(AYAR.gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ islem, kimlik: TOKEN, kaynak: 'sayfa' }, ek || {})) });
-  const j = await r.json(); if (j && j.kimlik) { tokenYaz(null); girisGoster('Oturumun süresi doldu; yeniden giriş yapın.'); try { google.accounts.id.prompt(); } catch (e) {} throw new Error('giriş'); }
+async function cagir(islem, ek, tekrar) {
+  const tk = await tokenAl();
+  const r = await fetch(AYAR.gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ islem, kimlik: tk, kaynak: 'sayfa' }, ek || {})) });
+  const j = await r.json();
+  if (j && j.kimlik) { if (TOKEN === tk) tokenYaz(null); if (!tekrar) return cagir(islem, ek, true); throw new Error('giriş'); }   // süresi dolmuş: bir kez yenileyip yeniden dener
   return j;
 }
-function girisGoster(h) { el('ana').hidden = true; el('giris').hidden = false; el('girisHata').textContent = h || ''; }
+function girisGoster(h) { el('ana').hidden = true; el('bag').hidden = true; el('giris').hidden = false; el('girisHata').textContent = h || ''; const L = BEKLEYEN; BEKLEYEN = []; L.forEach(x => x.rej(new Error('giriş'))); }
+function anaGoster(u) {
+  el('giris').hidden = true; el('bag').hidden = true; el('ana').hidden = false;
+  el('hesap').innerHTML = '<b>' + esc(u.eposta) + '</b> · ' + esc(u.rol === 'brans' ? 'branş öğretmeni' + (u.dersler && u.dersler.length ? ' (' + u.dersler.join(', ') + ')' : '') : u.rol === 'yonetici' ? 'yönetici' : 'kullanıcı');
+}
 function girisKur() {
   if (!window.google || !google.accounts || !google.accounts.id) return setTimeout(girisKur, 200);
-  google.accounts.id.initialize({ client_id: AYAR.istemci, callback: r => { tokenYaz(r.credential); basla(); }, auto_select: true });
+  google.accounts.id.initialize({ client_id: AYAR.istemci, callback: r => { const ilk = el('ana').hidden; tokenGeldi(r.credential); if (ilk) basla(); }, auto_select: true, itp_support: true, use_fedcm_for_prompt: true });
   google.accounts.id.renderButton(el('gBtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'tr' });
-  if (!TOKEN) google.accounts.id.prompt();
+  GHAZIR = true;
+  if (!UYE && !TOKEN) google.accounts.id.prompt();
 }
 async function basla() {
-  if (!TOKEN) return girisGoster('');
-  let u; try { u = await cagir('uye'); } catch (e) { if (e.message !== 'giriş') girisGoster('Sunucuya ulaşılamadı: ' + e.message); return; }
-  if (!u.ok) { tokenYaz(null); return girisGoster(u.hata || 'Giriş reddedildi'); }
-  el('giris').hidden = true; el('ana').hidden = false;
-  el('hesap').innerHTML = '<b>' + esc(u.eposta) + '</b> · ' + esc(u.rol === 'brans' ? 'branş öğretmeni' + (u.dersler && u.dersler.length ? ' (' + u.dersler.join(', ') + ')' : '') : u.rol === 'yonetici' ? 'yönetici' : 'kullanıcı');
-  soruGoster(); liste();
+  if (!UYE && !TOKEN) return girisGoster('');
+  const ilk = el('ana').hidden;
+  let u; try { u = await cagir('uye'); }
+  catch (e) { if (e.message === 'giriş') return; if (UYE) { el('liste').textContent = 'Sunucuya ulaşılamadı: ' + e.message; return; } return girisGoster('Sunucuya ulaşılamadı: ' + e.message); }
+  if (!u.ok) { tokenYaz(null); uyeYaz(null); return girisGoster(u.hata || 'Giriş reddedildi'); }
+  uyeYaz({ eposta: u.eposta, rol: u.rol, dersler: u.dersler || [] }); anaGoster(u);
+  if (ilk) soruGoster(); liste();
 }
 function soruGoster() {
   const o = SORU && coz(SORU);
@@ -10260,7 +10292,7 @@ el('optikGonder').onclick = async () => {
     OFOTO = null; el('optikOnz').hidden = true; el('optikCek').textContent = '📷 Sıradaki formu çek'; el('optikSonuc').textContent = '✓ Form gönderildi. Okununca sonucu aşağıda "Formlarım"da görünür.'; el('optikSonuc').className = 'ok'; liste();
   } catch (e) { if (e.message !== 'giriş') { el('optikSonuc').textContent = 'Gönderilemedi: ' + e.message; el('optikSonuc').className = 'hata'; b.disabled = false; } }
 };
-el('cikis').onclick = () => { tokenYaz(null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} girisGoster(''); };
+el('cikis').onclick = () => { tokenYaz(null); uyeYaz(null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} girisGoster(''); };
 if (AYAR.kurum) el('kurum').textContent = AYAR.kurum + ' · Soru bildirimi · Optik form';
 // ---- uygulama olarak ekleme (PWA): manifest + service worker aynı klasörde olmalı (programın indirdiği site paketi) ----
 const AYRI = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -10271,5 +10303,8 @@ addEventListener('appinstalled', () => { el('yukle').hidden = true; KUR = null; 
 if (!AYRI && /iphone|ipad|ipod/i.test(navigator.userAgent)) { el('yukle').hidden = false; el('yukleNe').innerHTML = 'Safari’de alttaki <b>Paylaş</b> (□↑) düğmesine, sonra <b>Ana Ekrana Ekle</b>’ye dokunun.'; el('yukleBtn').hidden = true; }
 el('yukleBtn').onclick = async () => { if (!KUR) { el('yukleNe').innerHTML = 'Tarayıcı menüsünden (⋮) <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>’yi seçin.'; return; } KUR.prompt(); const r = await KUR.userChoice.catch(() => null); if (r && r.outcome === 'accepted') el('yukle').hidden = true; KUR = null; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !el('ana').hidden) liste(); });
-if (TOKEN) basla(); girisKur();
+if (UYE) { anaGoster(UYE); soruGoster(); basla(); }            // daha önce girilmiş: giriş ekranı hiç görünmez
+else if (TOKEN) { el('bag').hidden = false; basla(); }
+else girisGoster('');
+girisKur();
 </script></body></html>
