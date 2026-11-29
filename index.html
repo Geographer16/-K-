@@ -1,31 +1,45 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kağaner · Soru bildirimi ve optik form</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#082e52"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kağaner"><meta name="mobile-web-app-capable" content="yes">
 <!-- Kağaner Sınav Merkezi · soru bildirimi ve optik form sayfası (programın ürettiği dosya; elle değiştirmeyin, yenisini programdan indirin). Gizli bilgi içermez.
      QR okuma: tarayıcının BarcodeDetector'ı, yoksa gömülü jsQR 1.4.0 (Cosmo Wolfe, Apache-2.0). -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5f8;color:#111}
-header{background:#082e52;color:#fff;padding:14px 16px;font-weight:600}header small{display:block;font-weight:400;opacity:.8}
-main{max-width:640px;margin:0 auto;padding:14px}section.k{background:#fff;border:1px solid #dde2e8;border-radius:12px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 8px}.d{color:#6b7280;font-size:13px}.hata{color:#b91c1c}.ok{color:#047857}
-label.r{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid #dde2e8;border-radius:8px;margin:5px 0;cursor:pointer}label.r:has(input:checked){border-color:#0e7490;background:#ecfeff}
-textarea{width:100%;min-height:80px;font:inherit;padding:8px;border:1px solid #cfd5dd;border-radius:8px}
-button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #cfd5dd;background:#fff;cursor:pointer}button.go{background:#0e7490;border-color:#0e7490;color:#fff;font-weight:600;width:100%}button:disabled{opacity:.6}
-.buyuk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.buyuk button{padding:18px 10px;font-size:16px;font-weight:600;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:6px}.buyuk button span{font-size:30px;line-height:1}
-.soru{font-weight:600;font-size:15px}.b{border-top:1px solid #eef0f3;padding:8px 0}.b:first-child{border-top:0}.dr{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid #dde2e8;margin-left:6px}
-.dr.yeni,.dr.bekliyor{color:#b45309}.dr.inceleniyor,.dr.kontrol{color:#1d4ed8}.dr.duzeltildi,.dr.okundu{color:#047857}.dr.gecersiz{color:#6b7280}.dr.okunamadi{color:#b91c1c}.yanit{background:#f0fdf4;border-radius:6px;padding:4px 8px;margin-top:4px;font-size:13px}
-.kim{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--lac:#082e52;--tur:#00abbf;--tur2:#0e7490;--zem:#eef2f6;--kart:#fff;--cizgi:#dde3ea;--soluk:#64748b}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--zem);color:#0f172a;min-height:100vh}
+header{background:linear-gradient(135deg,var(--lac) 0%,#0b416f 100%);color:#fff;padding:14px 16px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px #0822}
+header .logo{width:40px;height:40px;flex:none;border-radius:11px;box-shadow:0 0 0 2px #ffffff22}
+header b{display:block;font-size:16.5px;letter-spacing:.01em}header small{display:block;opacity:.75;font-size:12.5px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 28px}
+section.k{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px #0f172a0d}
+h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--tur)}
+.d{color:var(--soluk);font-size:13px}.hata{color:#b91c1c}.ok{color:#047857;font-weight:600}
+#giris{text-align:center;padding:28px 18px}#giris .logo{width:72px;height:72px;border-radius:18px;margin:0 auto 12px;display:block}#giris h2{justify-content:center;font-size:18px}#giris h2::before{display:none}#gBtn{display:flex;justify-content:center;margin-top:14px}
+label.r{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--cizgi);border-radius:10px;margin:6px 0;cursor:pointer;transition:.15s}label.r:has(input:checked){border-color:var(--tur2);background:#ecfeff;box-shadow:inset 3px 0 0 var(--tur2)}
+textarea{width:100%;min-height:84px;font:inherit;padding:10px;border:1px solid #cfd8e3;border-radius:10px}textarea:focus{outline:2px solid #00abbf55;border-color:var(--tur2)}
+button{font:inherit;padding:10px 15px;border-radius:10px;border:1px solid #cfd8e3;background:#fff;cursor:pointer;color:inherit}button.go{background:var(--tur2);border-color:var(--tur2);color:#fff;font-weight:600;width:100%;box-shadow:0 2px 6px #0e749033}button:disabled{opacity:.55}
+.buyuk{display:grid;grid-template-columns:1fr 1fr;gap:12px}.buyuk button{padding:18px 10px 16px;font-size:15.5px;font-weight:700;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--cizgi);box-shadow:0 1px 3px #0f172a0f}
+.buyuk button span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:#e0f7fa}.buyuk button:last-child span{background:#ede9fe}.buyuk button:active{transform:scale(.98)}.buyuk small{font-weight:400}
+.soru{font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:#f1f5f9}.b{border-top:1px solid #eef2f6;padding:10px 0}.b:first-child{border-top:0}
+.dr{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--cizgi);margin-left:6px;white-space:nowrap}
+.dr.yeni,.dr.bekliyor{color:#b45309;background:#fffbeb}.dr.inceleniyor,.dr.kontrol{color:#1d4ed8;background:#eff6ff}.dr.duzeltildi,.dr.okundu{color:#047857;background:#ecfdf5}.dr.gecersiz{color:#6b7280}.dr.okunamadi{color:#b91c1c;background:#fef2f2}
+.yanit{background:#f0fdf4;border-left:3px solid #10b981;border-radius:6px;padding:5px 9px;margin-top:5px;font-size:13px}
+.kim{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:10px 14px}.kim button{padding:6px 12px;font-size:13px}
 #tarayici{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}#tarayici video{flex:1;width:100%;object-fit:cover;min-height:0}
-#tarayici .ust{position:absolute;top:0;left:0;right:0;padding:14px;color:#fff;text-align:center;background:linear-gradient(#000a,#0000)}#tarayici .cer{position:absolute;left:50%;top:50%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 9999px #0006}
-#tarayici .alt{position:absolute;bottom:0;left:0;right:0;padding:16px;display:flex;justify-content:center}#tarayici .alt button{background:#fff;font-weight:600;min-width:160px}
-.onz{max-width:100%;max-height:300px;display:block;margin:8px auto;border-radius:8px;border:1px solid #dde2e8}
+#tarayici .ust{position:absolute;top:0;left:0;right:0;padding:16px;color:#fff;text-align:center;background:linear-gradient(#000a,#0000)}#tarayici .cer{position:absolute;left:50%;top:50%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border:3px solid var(--tur);border-radius:18px;box-shadow:0 0 0 9999px #0007}
+#tarayici .alt{position:absolute;bottom:0;left:0;right:0;padding:18px;display:flex;justify-content:center}#tarayici .alt button{background:#fff;font-weight:600;min-width:160px}
+.onz{max-width:100%;max-height:300px;display:block;margin:10px auto;border-radius:10px;border:1px solid var(--cizgi)}
+section.yukle{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(90deg,#ecfeff,#fff)}section.yukle>span{font-size:26px}section.yukle>div{flex:1}section.yukle button{background:var(--tur2);border-color:var(--tur2);color:#fff;font-weight:600}
+footer{text-align:center;color:var(--soluk);font-size:12px;padding:0 0 22px}
 </style></head><body>
-<header id="bas">Soru bildirimi · Optik form<small id="kurum"></small></header>
+<header id="bas"><svg class="logo" viewBox="0 0 170 170" aria-hidden="true"><rect width="170" height="170" rx="34" fill="#082e52"/><g fill="#00abbf"><circle cx="40" cy="25" r="14"/><circle cx="40" cy="55" r="14"/><circle cx="40" cy="85" r="14"/><circle cx="40" cy="115" r="14"/><circle cx="40" cy="145" r="14"/><circle cx="130" cy="25" r="14"/><circle cx="100" cy="55" r="14"/><circle cx="70" cy="85" r="14"/><circle cx="100" cy="115" r="14"/><circle cx="130" cy="145" r="14"/></g></svg><div><b>Kağaner Sınav Merkezi</b><small id="kurum">Soru bildirimi · Optik form</small></div></header>
 <main>
-<section class="k" id="giris"><h2>Giriş</h2><p class="d">Programa kayıtlı Google hesabınızla bir kez girin; bu cihazda oturumunuz açık kalır.</p><div id="gBtn"></div><p id="girisHata" class="hata"></p></section>
+<section class="k" id="giris"><svg class="logo" viewBox="0 0 170 170" aria-hidden="true"><rect width="170" height="170" rx="34" fill="#082e52"/><g fill="#00abbf"><circle cx="40" cy="25" r="14"/><circle cx="40" cy="55" r="14"/><circle cx="40" cy="85" r="14"/><circle cx="40" cy="115" r="14"/><circle cx="40" cy="145" r="14"/><circle cx="130" cy="25" r="14"/><circle cx="100" cy="55" r="14"/><circle cx="70" cy="85" r="14"/><circle cx="100" cy="115" r="14"/><circle cx="130" cy="145" r="14"/></g></svg><h2>Hoş geldiniz</h2><p class="d">Öğretmen nüshasındaki soruları bildirmek ve optik formları göndermek için programa kayıtlı Google hesabınızla <b>bir kez</b> girin; bu cihazda oturumunuz açık kalır.</p><div id="gBtn"></div><p id="girisHata" class="hata"></p></section>
 <div id="ana" hidden>
   <section class="k kim"><span id="hesap"></span><button id="cikis" type="button">Çıkış</button></section>
+  <section class="k yukle" id="yukle" hidden><span>📲</span><div><b>Telefona uygulama olarak ekleyin</b><div class="d" id="yukleNe">Ana ekrandan tek dokunuşla açılır.</div></div><button id="yukleBtn" type="button">Ekle</button></section>
   <section class="k" id="ev"><div class="buyuk"><button id="qrAc" type="button"><span>📷</span>Soru bildir<br><small class="d">QR kodu okut</small></button><button id="optikAc" type="button"><span>📝</span>Optik form<br><small class="d">fotoğrafını gönder</small></button></div><p id="kamHata" class="hata"></p></section>
   <section class="k" id="soruKutu" hidden><h2>Bildirilecek soru</h2><div class="soru" id="soruAd"></div>
     <form id="form"><p class="d" style="margin:10px 0 4px">Sorun nedir?</p><div id="turler"></div>
@@ -41,6 +55,7 @@ button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #cfd5dd;
   <section class="k"><h2>Formlarım</h2><div id="optikListe" class="d">yükleniyor…</div></section>
 </div>
 </main>
+<footer>Kağaner Sınav Merkezi · bilgileriniz yalnız kurumunuzun yöneticisine gider</footer>
 <div id="tarayici" hidden><video id="video" playsinline muted></video><div class="ust">QR kodu çerçevenin içine getirin</div><div class="cer"></div><div class="alt"><button id="qrKapat" type="button">Vazgeç</button></div></div>
 <script>(function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -10246,7 +10261,15 @@ el('optikGonder').onclick = async () => {
   } catch (e) { if (e.message !== 'giriş') { el('optikSonuc').textContent = 'Gönderilemedi: ' + e.message; el('optikSonuc').className = 'hata'; b.disabled = false; } }
 };
 el('cikis').onclick = () => { tokenYaz(null); try { google.accounts.id.disableAutoSelect(); } catch (e) {} girisGoster(''); };
-el('kurum').textContent = AYAR.kurum || '';
+if (AYAR.kurum) el('kurum').textContent = AYAR.kurum + ' · Soru bildirimi · Optik form';
+// ---- uygulama olarak ekleme (PWA): manifest + service worker aynı klasörde olmalı (programın indirdiği site paketi) ----
+const AYRI = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let KUR = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); KUR = e; if (!AYRI) el('yukle').hidden = false; });
+addEventListener('appinstalled', () => { el('yukle').hidden = true; KUR = null; });
+if (!AYRI && /iphone|ipad|ipod/i.test(navigator.userAgent)) { el('yukle').hidden = false; el('yukleNe').innerHTML = 'Safari’de alttaki <b>Paylaş</b> (□↑) düğmesine, sonra <b>Ana Ekrana Ekle</b>’ye dokunun.'; el('yukleBtn').hidden = true; }
+el('yukleBtn').onclick = async () => { if (!KUR) { el('yukleNe').innerHTML = 'Tarayıcı menüsünden (⋮) <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>’yi seçin.'; return; } KUR.prompt(); const r = await KUR.userChoice.catch(() => null); if (r && r.outcome === 'accepted') el('yukle').hidden = true; KUR = null; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !el('ana').hidden) liste(); });
 if (TOKEN) basla(); girisKur();
 </script></body></html>

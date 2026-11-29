@@ -1,0 +1,7 @@
+Kağaner Sınav Merkezi · bildirim sitesi
+
+Bu klasördeki dosyaların HEPSİNİ GitHub deponuzun aynı klasörüne yükleyin (eski index.html'in üzerine yazılır):
+  index.html, manifest.webmanifest, sw.js, ikon-192.png, ikon-512.png, ikon-maskable.png
+
+GitHub: depo → Add file → Upload files → dosyaları sürükleyin → Commit changes. Birkaç dakika içinde yayına girer.
+Manifest ve sw.js olmadan telefon siteyi "uygulama olarak" yükleyemez.
